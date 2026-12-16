@@ -12,47 +12,46 @@ El mismo programa se puede compilar de dos maneras:
 
 Cada una vive en su propia rama.
 
+**Etapa actual: Clipper.** Todos los cambios se hacen en la versión Clipper. La
+rama `harbour` está en pausa hasta que se cierre esta etapa.
+
 ---
 
 ## Ramas
 
-| Rama | Contenido | Compilador | El `PRO.exe` corre en |
-|---|---|---|---|
-| `main` | Los 124 módulos originales, tal como los recuperó Rescue5, sin cambios | CA-Clipper 5.2c + RTLink | DOS / Windows XP (32 bits) |
-| `harbour` | Los mismos 124 módulos adaptados a Harbour, más 2 módulos de compatibilidad | Harbour 3.2 + MinGW-w64 | Windows 7, 10, 11 (64 bits) |
-| *ramas de trabajo* | Un cambio cada una (por ejemplo `arreglo-orden-999`) | — | — |
+| Rama | Contenido | Estado |
+|---|---|---|
+| `main` | La versión Clipper instalada en producción | Activa |
+| `SpecKit-Integration` | Los cambios ya probados que irán a producción | Activa |
+| *una rama por spec* | Un solo cambio (por ejemplo `001-orden-999`) | Temporal |
+| `harbour` | El código original adaptado a Harbour x64, más 2 módulos de compatibilidad | En pausa |
+| `plan_Higera` | Escritura doble a PostgreSQL | En pausa, puede cancelarse |
 
-### Por qué están separadas
-
-- **`main` es el punto de partida y la versión de producción de las PC con XP.**
-  Es el código tal como salió del ejecutable original. No se edita salvo que
-  haya que corregir la versión Clipper.
-- **`harbour` es `main` más un solo commit** ("Adaptación a Harbour x64") que
-  reúne todo lo que hubo que cambiar para pasar a Harbour. Comparando las dos
-  ramas se ve exactamente qué cambió y por qué (detalle en el `LEEME.TXT` de
-  la rama `harbour`).
-- **No hay una rama por sistema operativo.** Harbour se compila igual en
-  Windows y en Linux: son los mismos fuentes y el mismo producto (un `PRO.exe`
-  para Windows x64). Lo único que cambia es el script que se ejecuta, y los
-  dos conviven en la rama `harbour`.
+El código tal como lo recuperó Rescue5, sin cambios, está en la etiqueta
+`Codigo_Fuente_Base`.
 
 ### Cómo trabajar
 
-Los cambios nuevos se hacen a partir de `harbour`, cada uno en su propia rama:
-
 ```bash
-git switch harbour
-git switch -c arreglo-orden-999      # rama nueva para el cambio
-# ... editar, compilar, probar ...
+git switch SpecKit-Integration
+git switch -c 001-orden-999          # rama nueva para la spec
+# ... spec, plan, tareas, editar, compilar, probar ...
 git add -A
 git commit -m "Desempata las ordenes 999 por fecha"
-git switch harbour
-git merge arreglo-orden-999          # cuando el cambio está probado
+git switch SpecKit-Integration
+git merge 001-orden-999              # cuando el cambio está probado
+git switch main
+git merge SpecKit-Integration        # cuando se instala en producción
 ```
 
-Si un cambio también tiene que llegar a las PC con XP, hay que llevarlo a
-`main` y compilarlo con Clipper. Mientras esas PC sigan en uso, conviene
-mantener los cambios de `harbour` lo más acotados posible.
+Las reglas para hacer y probar un cambio están en la
+[constitución del proyecto](https://github.com/FASOR-ASOCIADOS/PRO-CLIPPER-SOURCE-CODE/blob/SpecKit-Integration/.specify/memory/constitution.md).
+
+### Paso a Harbour
+
+Cuando los cambios principales estén terminados, el responsable del proyecto
+cierra la etapa Clipper. El código se importa a `harbour`, se le vuelve a
+aplicar la adaptación y el desarrollo sigue allí.
 
 ---
 
@@ -88,10 +87,11 @@ CD \PROSRC
 COMPILAR TODO
 ```
 
-Resultado: `PRO.EXE` de DOS, de 797.696 bytes. La primera compilación tarda un
-par de minutos. Verificado en una copia de la PC con XP: los 124 módulos
-compilan sin errores ni advertencias, y el ejecutable se comporta igual que el
-original.
+Resultado: `PRO.EXE` de DOS. La primera compilación tarda un par de minutos.
+
+El código original da 797.696 bytes; con los cambios, el tamaño será distinto.
+Ese código se verificó en una copia de la PC con XP: los 124 módulos compilan
+sin errores ni advertencias, y el ejecutable se comporta igual que el original.
 
 ### 2. Harbour en Windows x64 — rama `harbour`
 
@@ -174,7 +174,8 @@ Antes de reemplazar un ejecutable en producción, respaldar el que está en uso.
   Windows o en Linux. No hay que quitarlo.
 - Probar siempre sobre una **copia** de los datos, nunca sobre los de
   producción.
-- Mientras haya PC con el EXE de Clipper trabajando sobre los mismos datos, no
-  cambiar la estructura de los DBF ni las claves de los índices.
+- No cambiar la estructura de los DBF actuales ni las claves de sus índices. Los
+  datos nuevos van en archivos DBF nuevos.
+- Cada función nueva va en su propio `.PRG`, agregado a `PRO.RMK` y `PRO.LNK`.
 - En la versión Harbour, los archivos temporales van en `C:\PROTMP`, nunca en la
   raíz de `C:` (Windows moderno no deja crear archivos ahí a un usuario normal).
