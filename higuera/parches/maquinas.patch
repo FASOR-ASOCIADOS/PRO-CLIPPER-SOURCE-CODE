@@ -1,0 +1,36 @@
+--- a/MANMAQ.PRG
++++ b/MANMAQ.PRG
+@@ -145,6 +145,7 @@
+          FIELD->CONTADOR := WCONT
+          FIELD->ULTMANT := WULTMANT
+          FIELD->ULTFALLO := WULTFALLO
++         HG_ENVIAR("MAQUINAS", "ALTA", WCODMAQ)
+          DBCLOSEARE()
+          DBUSEAREA(.F., NIL, "C:\PROTMP\BASURA", NIL, NIL, .F.)
+          MEMVAR->CL := 6
+@@ -244,6 +245,7 @@
+          DBEVAL({||DBDELETE()}, NIL, NIL, NIL, NIL, .F.)
+          __DBAPP("C:\PROTMP\BASURA", {}, NIL, NIL, NIL, NIL, .F., NIL)
+          __DBPACK()
++         HG_FOTO("MAQUINAS")
+          DBCLOSEARE()
+          DBUSEAREA(.F., NIL, "C:\PROTMP\BASURA", NIL, NIL, .F.)
+          MEMVAR->CL := 6
+@@ -327,6 +329,7 @@
+    DBEVAL({||DBDELETE()}, NIL, NIL, NIL, NIL, .F.)
+    __DBAPP("C:\PROTMP\BASURA", {}, NIL, NIL, NIL, NIL, .F., NIL)
+    __DBPACK()
++   HG_FOTO("MAQUINAS")
+    DBCLOSEARE()
+    MEMVAR->OPC := " "
+ 
+--- a/GENPAGTA.PRG
++++ b/GENPAGTA.PRG
+@@ -546,6 +546,7 @@
+ 
+             VEALOCK()
+             FIELD->CONTADOR := WCONFIN
++            HG_ENVIAR("MAQUINAS", "CAMBIO", WCODMAQ)
+ 
+          ENDIF
+ 

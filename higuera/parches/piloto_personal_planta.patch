@@ -1,0 +1,38 @@
+--- a/CREPERPL.PRG
++++ b/CREPERPL.PRG
+@@ -93,6 +93,7 @@
+       FIELD->CC := WCC
+       FIELD->FECING := WFECING
+       FIELD->PUNTOS := WPUNTOS
++      HG_ENVIAR("MAEPERPL", "ALTA", WCOD)
+       DBCLOSEARE()
+ 
+    ENDDO
+--- a/MODPERPL.PRG
++++ b/MODPERPL.PRG
+@@ -69,6 +69,7 @@
+       MEMVAR->WFECING := FECING
+       MEMVAR->WPUNTOS := PUNTOS
+       MEMVAR->WPOS7 := RECNO()
++      MEMVAR->WCODANT := WCOD
+       DBCLOSEARE()
+       MEMVAR->SWLEE := 0
+       MENPERPL()
+@@ -113,6 +114,7 @@
+       FIELD->CC := WCC
+       FIELD->FECING := WFECING
+       FIELD->PUNTOS := WPUNTOS
++      HG_ENVIAR("MAEPERPL", "CAMBIO", WCOD, WCODANT)
+       DBCLOSEARE()
+       MEMVAR->OPC := " "
+ 
+--- a/BORPERPL.PRG
++++ b/BORPERPL.PRG
+@@ -90,6 +90,7 @@
+          DBGOTO(WPOS7)
+          VEALOCK()
+          DBDELETE()
++         HG_ENVIAR("MAEPERPL", "BORRA", WCOD)
+          DBCLOSEARE()
+ 
+       ENDIF
